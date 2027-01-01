@@ -10,7 +10,8 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
   @media not (-moz-bool-pref: "zen.view.compact.enable-at-startup"),
   not (-moz-bool-pref: "zen.view.compact.hide-tabbar") {
 
-    :root:not([sizemode="fullscreen"]){
+    /*Apply styles only when not in fullscreen, little window, or taskbar tab*/
+    :root:not(:is([sizemode="fullscreen"], [zen-little-window], [taskbartab])) {
       --transition-duration: var(--mod-autoexpand-animation_duration);
       --transition-delay: var(--mod-autoexpand-animation_delay);
       --transition-delay-after: var(--mod-autoexpand-collapse_delay);
