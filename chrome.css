@@ -10,13 +10,15 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
   @media not (-moz-bool-pref: "zen.view.compact.enable-at-startup"),
   not (-moz-bool-pref: "zen.view.compact.hide-tabbar") {
 
-    /*Apply styles only when not in fullscreen, little window, or taskbar tab*/
-    :root:not(:is([sizemode="fullscreen"], [zen-little-window], [taskbartab])) {
+    /*Apply styles only when not in fullscreen, little window, taskbar tab, or popup window*/
+    :root:not(:is([sizemode="fullscreen"], [zen-little-window], [taskbartab], [popup-window])) {
       --transition-duration: var(--mod-autoexpand-animation_duration);
       --transition-delay: var(--mod-autoexpand-animation_delay);
       --transition-delay-after: var(--mod-autoexpand-collapse_delay);
       --collapsed-tab-bar-width: var(--mod-autoexpand-collapsed_width);
-      --sidebar-reserved-width: calc(var(--collapsed-tab-bar-width) + 5px);
+      --sidebar-reserved-width: var(--collapsed-tab-bar-width);
+      /*How far the expanded sidebar reaches over the page*/
+      --sidebar-push: calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px);
       --win-radius: 6px;
       --linux-radius: 8px;
       --mac-radius: 10px;
@@ -50,14 +52,14 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         width: calc(var(--collapsed-tab-bar-width) - 5px) !important;
       }
       @media (-moz-bool-pref: "mod.autoexpand.essentials_vertical") {
-        .zen-essentials-container {
+        :where(#navigator-toolbox) .zen-essentials-container {
           grid-template-columns: 1fr !important;
           max-height: 175px;
           overflow-y: auto !important;
           min-width: 10px !important;
           //width: calc(var(--expanded-tab-bar-width) - 0px) !important;
         }
-        tab:is([zen-essential]){
+        :where(#navigator-toolbox) tab:is([zen-essential]){
           .tab-background{
             min-height: 35px !important;
           }
@@ -71,7 +73,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
       /*fades sleeping tabs*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_tabs") {
-        .tabbrowser-tab[pending="true"]:not([zen-essential]) {
+        :where(#navigator-toolbox) .tabbrowser-tab[pending="true"]:not([zen-essential]) {
           filter: grayscale(0.5) !important;
           opacity: 0.5 !important;
         }
@@ -79,7 +81,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
       /*fades sleeping folders*/
       @media (-moz-bool-pref: "mod.autoexpand.fade_sleeping_folders") {
-        zen-folder:not(
+        :where(#navigator-toolbox) zen-folder:not(
           :has(.tabbrowser-tab:not([pending="true"]))){
           opacity: 0.5 !important;
           }
@@ -87,7 +89,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
 
       /*Removes the pinned tabs thin line separator*/
       @media (-moz-bool-pref: "mod.autoexpand.remove_line_separator") {
-        .pinned-tabs-container-separator{
+        :where(#navigator-toolbox) .pinned-tabs-container-separator{
           display: none !important;
         }
       }
@@ -123,9 +125,9 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
 
         /*Elements with smooth transitions that are animated*/
-        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]),
+        #navigator-toolbox, #tabbrowser-tabbox, tab:is([zen-essential]),
         #zen-workspaces-button, #zen-workspaces-button .subviewbutton, #zen-media-focus-button::after,
-        .tab-label-container, #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button),
+        .tab-label-container, #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button, #zen-library-download-list),
         zen-folder .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
@@ -136,7 +138,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
 
       @media (-moz-pref("mod.autoexpand.performance_mode", "balanced")) {
-        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button), #zen-media-controls-toolbar, #zen-appcontent-wrapper,
+        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button, #zen-library-download-list), #zen-media-controls-toolbar, #zen-appcontent-wrapper,
         vbox.zen-workspace-tabs-section.zen-workspace-pinned-tabs-section,
         #nav-bar, #tabs-newtab-button .toolbarbutton-text, tab:not([zen-essential]):not([pinned])[selected="true"] .tab-background,
         .tab-audio-button, #zen-media-controls-hbox > *:not(#zen-media-focus-button), #zen-media-main-vbox > *:not(#zen-media-controls-hbox),
@@ -153,7 +155,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
 
         /*Elements with smooth transitions that are animated*/
-        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, tab:is([zen-essential]),
+        #navigator-toolbox, #tabbrowser-tabbox, tab:is([zen-essential]),
         zen-folder .tab-group-container, #tabbrowser-tabpanels{
           transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
           transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
@@ -164,7 +166,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
 
       @media (-moz-pref("mod.autoexpand.performance_mode", "potato")) {
-        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button), #zen-media-controls-toolbar, #zen-appcontent-wrapper,
+        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button, #zen-library-download-list), #zen-media-controls-toolbar, #zen-appcontent-wrapper,
         vbox.zen-workspace-tabs-section.zen-workspace-pinned-tabs-section,
         #nav-bar, #tabs-newtab-button .toolbarbutton-text, tab:not([zen-essential]):not([pinned])[selected="true"] .tab-background,
         .tab-audio-button, #zen-media-controls-hbox > *:not(#zen-media-focus-button), #zen-media-main-vbox > *:not(#zen-media-controls-hbox),
@@ -181,7 +183,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         }
 
         /*Elements with smooth transitions that are animated*/
-        #navigator-toolbox, #PersonalToolbar, #tabbrowser-tabbox, #tabbrowser-tabpanels{
+        #navigator-toolbox, #tabbrowser-tabbox, #tabbrowser-tabpanels{
         transition: clip-path var(--transition-duration) ease-in-out var(--transition-delay-smooth),
         transform var(--transition-duration) ease-in-out var(--transition-delay-smooth),
         opacity var(--transition-duration) ease-in-out var(--transition-delay-smooth),
@@ -204,8 +206,8 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
       --my-width: calc(var(--collapsed-tab-bar-width) + 8px);
       --sidebar-overflow: calc(var(--sidebar-reserved-width) - var(--expanded-tab-bar-width));
-      clip-path: inset(0);
       &:not([zen-right-side="true"]){
+        clip-path: inset(0 -5px 0 0);
         padding-right: 5px !important;
         #zen-sidebar-splitter {
           right: var(--sidebar-overflow) !important;
@@ -213,6 +215,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
       &[zen-right-side="true"]{
         right: 0 !important;
+        clip-path: inset(0 0 0 -5px);
         padding-left: 5px !important;
         #zen-sidebar-splitter {
           left: var(--sidebar-overflow) !important;
@@ -260,14 +263,31 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         ~ #zen-appcontent-wrapper {
           z-index: 0 !important;
         }
-        &:not([zen-right-side="true"]) ~ #zen-appcontent-wrapper #tabbrowser-tabbox, &:not([zen-right-side="true"]) ~ #zen-appcontent-wrapper #PersonalToolbar:not([collapsed=""]) {
+        &:not([zen-right-side="true"]) ~ #zen-appcontent-wrapper #tabbrowser-tabbox {
           clip-path: inset(-2px -2px -2px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) round 10px);
         }
-        &[zen-right-side="true"] ~ #zen-appcontent-wrapper #tabbrowser-tabbox, &[zen-right-side="true"] ~ #zen-appcontent-wrapper #PersonalToolbar:not([collapsed=""]) {
+        &[zen-right-side="true"] ~ #zen-appcontent-wrapper #tabbrowser-tabbox {
           clip-path: inset(-2px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) - 5px) -2px -2px round 10px);
         }
         &[zen-right-side="true"] ~ #zen-appcontent-wrapper #tabbrowser-tabbox[zen-split-view="true"] #tabbrowser-tabpanels {
           clip-path: inset(-2px calc(var(--expanded-tab-bar-width) - var(--collapsed-tab-bar-width) + 4px) -2px -2px round 10px);
+        }
+        /*Bookmarks toolbar and the bookmarks/history side panel: move next to the expanded sidebar, not under it*/
+        &:not([zen-right-side="true"]) ~ #zen-appcontent-wrapper {
+          #PersonalToolbar:not([collapsed]) {
+            padding-left: var(--sidebar-push) !important;
+          }
+          #sidebar-box:not([hidden], [sidebar-positionend]) {
+            transform: translateX(var(--sidebar-push));
+          }
+        }
+        &[zen-right-side="true"] ~ #zen-appcontent-wrapper {
+          #PersonalToolbar:not([collapsed]) {
+            padding-right: var(--sidebar-push) !important;
+          }
+          #sidebar-box[sidebar-positionend]:not([hidden]) {
+            transform: translateX(calc(-1 * var(--sidebar-push)));
+          }
         }
         tab:not([zen-essential]) .tab-background{
           clip-path: inset(0px 0px 0px 0px round 5px);
@@ -287,7 +307,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         .tab-label-container{
           opacity: 100% !important;
         }
-        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button){
+        #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button, #zen-library-download-list){
         opacity: 100% !important;
         }
         #zen-workspaces-button {
@@ -393,7 +413,11 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       clip-path: inset(-2px -2px -2px -2px round 5px);
       }
       #PersonalToolbar{
-      clip-path: inset(-2px -2px -2px -2px round 5px);
+      transition: padding var(--transition-duration) ease-in-out var(--transition-delay-smooth) !important;
+      }
+      #sidebar-box{
+      z-index: 3;
+      transition: transform var(--transition-duration) ease-in-out var(--transition-delay-smooth);
       }
 
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
@@ -403,7 +427,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
 
       /*Protects the tab mute button from accidental clicks in the collapsed state*/
-      .tab-audio-button{
+      :where(#navigator-toolbox) .tab-audio-button{
         opacity: 0;
       }
       #navigator-toolbox:hover .tab-audio-button{
@@ -434,9 +458,12 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
           transition: none !important;
         }
 
-        #tabbrowser-tabbox, #PersonalToolbar, #tabbrowser-tabpanels {
-          clip-path: none !important;
-          transition: none !important;
+        /* Uncover the page while it slides away, instead of at once: the sidebar is still fading out at that point. */
+        #tabbrowser-tabbox, #tabbrowser-tabpanels {
+          clip-path: inset(-2px -2px -2px -2px round 5px) !important;
+        }
+        #PersonalToolbar {
+          padding-inline: 0 !important;
         }
       }
       /*Inverts elements if the tab bar is right-sided. Done this way because translating the whole navigator-toolbox makees the clip path laggy*/
@@ -729,8 +756,20 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
         opacity: 0% !important;
       }
 
-      #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button){
+      #zen-sidebar-foot-buttons > *:not(#zen-workspaces-button, #zen-library-download-list){
       opacity: 0% !important;
+      }
+
+      /*A new or running download: show the button the download animation flies to, with its badge, in place of the
+       *workspace icon. Otherwise the animation lands on nothing and the progress badge is invisible while collapsed*/
+      #zen-sidebar-foot-buttons{
+        &[zen-library-badge] > #zen-library-button,
+        > #downloads-button:is([progress], [attention]){
+          opacity: 100% !important;
+        }
+      }
+      #navigator-toolbox:not(:is(:hover, [has-popup-menu], [movingtab], [flash-popup], :has(#urlbar[open], toolbarbutton[open="true"]:not(#zen-sidepanel-button)))) #zen-sidebar-foot-buttons:is([zen-library-badge]:has(> #zen-library-button), :has(> #downloads-button:is([progress], [attention]))) > #zen-workspaces-button{
+        opacity: 0% !important;
       }
 
       /*removes gap in the foot buttons*/
@@ -757,23 +796,24 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       #zen-workspaces-button {
       transform: translateX(calc(var(--expanded-tab-bar-width)/2 - var(--collapsed-tab-bar-width)/2 - 2px));
       }
-      #downloads-button{
-      order: 999 !important;
+      /*Zen lays this row out with row-reverse on the right side, so the lowest order is the outside (visible) edge*/
+      #downloads-button, #zen-library-button{
+      order: -1 !important;
       }
       #zen-create-new-button{
-      order: -1 !important;
+      order: 999 !important;
       }
       }
 
       /*collapses the thin line separator*/
       @media not (-moz-bool-pref: "zen.tabs.vertical.right-side"){
-        .pinned-tabs-container-separator{
+        :where(#navigator-toolbox) .pinned-tabs-container-separator{
           width: calc(var(--collapsed-tab-bar-width) - 0px) !important;
           padding-right: 7px !important;
         }
       }
       @media (-moz-bool-pref: "zen.tabs.vertical.right-side"){
-        .pinned-tabs-container-separator{
+        :where(#navigator-toolbox) .pinned-tabs-container-separator{
           width: calc(var(--collapsed-tab-bar-width) - 0px) !important;
           padding-left: 4px !important;
         }
@@ -807,7 +847,7 @@ not (-moz-bool-pref: "zen.view.use-single-toolbar") {
       }
       #navigator-toolbox:not(:is(
       :hover,
-      [has-popup-menu=""],
+      [has-popup-menu],
       [movingtab],
       [flash-popup],
       :has(toolbarbutton[open="true"]:not(#zen-sidepanel-button), #urlbar[open])
